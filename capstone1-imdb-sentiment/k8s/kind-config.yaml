@@ -1,0 +1,11 @@
+# Local cluster: the gateway's NodePort is mapped to host port 9698 so this
+# cluster can coexist with the existing Capstone 2 kind cluster on 9696.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: imdb-sentiment
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30096
+        hostPort: 9698
+        protocol: TCP

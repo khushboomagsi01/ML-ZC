@@ -1,0 +1,16 @@
+# Runtime: training, evaluation and serving-side metadata.
+# Pins resolved on 28 Nov 2026 (Python 3.12); CPU and GPU use the same wheel.
+tensorflow==2.21.0
+numpy==2.5.5
+pandas==2.3.2
+scikit-learn==1.7.2
+joblib==1.5.2
+tensorflow-hub==0.16.1
+# Optional DistilBERT path: KerasHub for fine-tuning, tokenizers for the
+# exported token-id signature (the tokenizer.json is saved with the artifact).
+keras-hub==0.33.0
+tokenizers==0.23.3
+# tensorflow-hub 0.16.1 still imports pkg_resources; setuptools >=81 no longer
+# ships it, so pin the last release that does.
+setuptools==80.9.0
+requests==2.34.2

@@ -1,0 +1,7 @@
+# Development: notebook EDA and result figures.
+# Pins resolved on 28 Nov 2026 (Python 3.12).
+matplotlib==3.11.2
+ipykernel==7.4.0
+jupyter==1.1.1
+jupyterlab==4.6.6
+nbformat==5.11.1

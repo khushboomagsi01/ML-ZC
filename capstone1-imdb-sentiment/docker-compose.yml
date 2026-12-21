@@ -1,0 +1,25 @@
+services:
+  tfserving:
+    # Built by `make serving-image` with the models baked in - a Windows bind
+    # mount hangs TF Serving's loader (see tools/build_serving_image.py).
+    image: imdb/tfserving:latest
+    entrypoint: /usr/bin/tensorflow_model_server
+    command:
+      - --port=8500
+      - --rest_api_port=8501
+      - --model_config_file=/config/imdb.config
+    ports:
+      - "8501:8501"
+
+  gateway:
+    image: imdb/gateway:latest
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    environment:
+      TFSERVING_URL: http://tfserving:8501
+      DEFAULT_MODEL: cnn-text
+    ports:
+      - "${GATEWAY_PORT:-9696}:9696"
+    depends_on:
+      - tfserving

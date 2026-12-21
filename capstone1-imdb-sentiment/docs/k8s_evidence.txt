@@ -1,0 +1,152 @@
+IMDB sentiment review triage - Kubernetes evidence
+Captured 29 Nov 2026 on Windows + Docker Desktop + kind v0.33.0 (node v1.37.0)
+
+Port note
+---------
+The existing Capstone 2 kind cluster already owns host port 9696. This cluster
+maps the gateway NodePort 30096 to host port 9698 so both can run together.
+The Compose stack was tested on 9697 for the same reason.
+
+1. Create the cluster
+---------------------
+$ kind create cluster --name imdb-sentiment --config k8s/kind-config.yaml
+Creating cluster "imdb-sentiment" ...
+ • Ensuring node image (kindest/node:v1.37.0) ...
+ ✓ Ensuring node image (kindest/node:v1.37.0)
+ • Preparing nodes ...
+ ✓ Preparing nodes
+ • Writing configuration ...
+ ✓ Writing configuration
+ • Starting control-plane ...
+ ✓ Starting control-plane
+ • Installing CNI ...
+ ✓ Installing CNI
+ • Installing StorageClass ...
+ ✓ Installing StorageClass
+Set kubectl context to "kind-imdb-sentiment"
+
+2. Load the baked images
+------------------------
+$ kind load docker-image imdb/tfserving:latest imdb/gateway:latest --name imdb-sentiment
+Image: "imdb/tfserving:latest" ... loading...
+Image: "imdb/gateway:latest" ... loading...
+
+3. Apply the manifests and wait for rollout
+-------------------------------------------
+$ kubectl apply -f k8s/namespace.yaml
+namespace/imdb-sentiment created
+$ kubectl apply -f k8s/tfserving.yaml -f k8s/gateway.yaml -f k8s/hpa.yaml
+deployment.apps/tfserving created
+service/tfserving created
+deployment.apps/gateway created
+service/gateway created
+horizontalpodautoscaler.autoscaling/gateway created
+$ kubectl -n imdb-sentiment rollout status deployment/tfserving --timeout=300s
+deployment "tfserving" successfully rolled out
+$ kubectl -n imdb-sentiment rollout status deployment/gateway --timeout=300s
+deployment "gateway" successfully rolled out
+
+4. Smoke test through the NodePort
+----------------------------------
+$ curl http://localhost:9698/health
+{"status":"ok","models":["bigru-text","cnn-text"],"default_model":"cnn-text"}
+
+$ curl -X POST http://localhost:9698/predict \
+    -H "Content-Type: application/json" \
+    -d '{"text":"A wonderful, moving film with brilliant performances.","model":"cnn-text"}'
+{
+  "class": "positive",
+  "probability": 0.9999997615814209,
+  "probabilities": {"positive": 1.0, "negative": 0.0},
+  "model": "cnn-text"
+}
+
+5. Initial state
+----------------
+$ kubectl -n imdb-sentiment get pods,svc,hpa
+pod/gateway-68d566f9bc-9bzsj    1/1 Running
+pod/gateway-68d566f9bc-n2hwt    1/1 Running
+pod/tfserving-5f499b9bd-nvb87   1/1 Running
+
+service/gateway    NodePort  10.96.238.129  <none>  9696:30096/TCP
+service/tfserving  ClusterIP 10.96.199.151  <none>  8501/TCP,8500/TCP
+
+horizontalpodautoscaler/gateway  Deployment/gateway  cpu: 2%/70%  2  5  2
+
+6. metrics-server
+-----------------
+$ kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+... created
+$ kubectl -n kube-system patch deployment metrics-server --type=json \
+    --patch-file k8s/metrics-server-patch.json
+deployment.apps/metrics-server patched
+$ kubectl -n kube-system rollout status deployment/metrics-server --timeout=300s
+deployment "metrics-server" successfully rolled out
+
+$ kubectl top nodes
+NAME                           CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)
+imdb-sentiment-control-plane   143m         0%       2314Mi          29%
+
+7. Load test and HPA scale-up
+-----------------------------
+$ python tools/load_test.py --url http://localhost:9698 --requests 5000 --concurrency 128
+{
+  "url": "http://localhost:9698",
+  "model": "cnn-text",
+  "requests": 5000,
+  "concurrency": 128,
+  "ok": 5000,
+  "errors": 0,
+  "statuses": [200],
+  "seconds": 82.13,
+  "throughput_rps": 60.9,
+  "latency_ms_mean": 2065.2,
+  "latency_ms_p50": 2057.8,
+  "latency_ms_p95": 2103.0,
+  "latency_ms_p99": 2332.5
+}
+
+$ kubectl -n imdb-sentiment get hpa
+NAME      REFERENCE            TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+gateway   Deployment/gateway   cpu: 49%/70%   2         5         5          3m34s
+
+$ kubectl -n imdb-sentiment get pods
+gateway-68d566f9bc-4lbk7    1/1 Running
+gateway-68d566f9bc-9bzsj    1/1 Running
+gateway-68d566f9bc-g66xt    1/1 Running
+gateway-68d566f9bc-ltwdr    1/1 Running
+gateway-68d566f9bc-n2hwt    1/1 Running
+tfserving-5f499b9bd-nvb87   1/1 Running
+
+$ kubectl -n imdb-sentiment describe hpa gateway
+Metrics: resource cpu on pods (as a percentage of request): 49% (49m) / 70%
+Min replicas: 2
+Max replicas: 5
+Deployment pods: 5 current / 5 desired
+Conditions:
+  AbleToScale     True    ScaleDownStabilized
+  ScalingActive   True    ValidMetricFound
+  ScalingLimited  False   DesiredWithinRange
+
+HPA events:
+  Normal  SuccessfulRescale  85s  New size: 3; reason: cpu resource utilization above target
+  Normal  SuccessfulRescale  69s  New size: 5; reason: cpu resource utilization above target
+
+8. Compose parity (same images, host port 9697)
+-----------------------------------------------
+$ python tools/load_test.py --url http://localhost:9697 --requests 400 --concurrency 32
+{
+  "ok": 400,
+  "errors": 0,
+  "statuses": [200],
+  "seconds": 1.42,
+  "throughput_rps": 281.4,
+  "latency_ms_mean": 109.5,
+  "latency_ms_p50": 93.9,
+  "latency_ms_p95": 291.0,
+  "latency_ms_p99": 307.8
+}
+
+The HPA scaled the gateway from 2 to 5 replicas under sustained load and the
+NodePort still returned 200 for every request. The bottleneck is TF Serving,
+not the gateway, which is the expected result for this architecture.

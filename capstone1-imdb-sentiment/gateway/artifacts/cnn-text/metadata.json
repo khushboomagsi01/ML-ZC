@@ -1,0 +1,32 @@
+{
+  "config": "cnn-text",
+  "kind": "cnn",
+  "servable": true,
+  "classes": [
+    "negative",
+    "positive"
+  ],
+  "max_tokens": 20000,
+  "sequence_length": 256,
+  "split": {
+    "protocol": "5-fold CV on the official train split; fold 0 is dev validation",
+    "val_fold": 0,
+    "num_folds": 5,
+    "test": "official 25,000-review test split, touched only by test.py"
+  },
+  "params": 2650434,
+  "epochs": 6,
+  "seed": 42,
+  "runtime": {
+    "tensorflow": "2.21.0",
+    "device": "auto",
+    "gpus": [],
+    "mixed_precision": "float32"
+  },
+  "train_seconds": 82.5,
+  "val_accuracy": 0.88826,
+  "val_macro_f1": 0.88826,
+  "val_roc_auc": 0.95558,
+  "vocab_size": 20000,
+  "embedding_dim": 128
+}

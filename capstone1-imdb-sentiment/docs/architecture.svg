@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="430" viewBox="0 0 980 430" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#405166"/>
+    </marker>
+    <style>
+      .box { fill: #ffffff; stroke: #405166; stroke-width: 2; rx: 10; }
+      .title { font-size: 17px; font-weight: 700; fill: #1f2937; }
+      .body { font-size: 13px; fill: #374151; }
+      .small { font-size: 12px; fill: #4b5563; }
+      .label { font-size: 12px; fill: #405166; }
+      .arrow { stroke: #405166; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .dash { stroke: #9ca3af; stroke-width: 2; fill: none; stroke-dasharray: 6 5; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="980" height="430" fill="#f8fafc"/>
+  <text x="30" y="36" class="title">IMDB sentiment review triage - serving path</text>
+
+  <rect x="30" y="85" width="170" height="100" class="box"/>
+  <text x="48" y="115" class="title">Client</text>
+  <text x="48" y="140" class="body">JSON review text</text>
+  <text x="48" y="160" class="small">curl / Python / UI</text>
+
+  <rect x="260" y="70" width="230" height="130" class="box"/>
+  <text x="278" y="100" class="title">FastAPI gateway</text>
+  <text x="278" y="125" class="body">:9696 (host)</text>
+  <text x="278" y="147" class="small">/health  /metadata</text>
+  <text x="278" y="167" class="small">/predict  /predict/batch</text>
+  <text x="278" y="187" class="small">validates JSON, tokenizes BERT</text>
+
+  <rect x="560" y="70" width="230" height="130" class="box"/>
+  <text x="578" y="100" class="title">TF Serving</text>
+  <text x="578" y="125" class="body">REST :8501 / gRPC :8500</text>
+  <text x="578" y="147" class="small">cnn / bigru: raw text</text>
+  <text x="578" y="167" class="small">distilbert: token_ids + mask</text>
+  <text x="578" y="187" class="small">v1 SavedModels, baked in</text>
+
+  <rect x="840" y="70" width="115" height="130" class="box"/>
+  <text x="856" y="100" class="title">Artifacts</text>
+  <text x="856" y="125" class="small">SavedModel/1</text>
+  <text x="856" y="145" class="small">metadata.json</text>
+  <text x="856" y="165" class="small">tokenizer.json</text>
+  <text x="856" y="185" class="small">baked into image</text>
+
+  <path d="M200 135 L252 135" class="arrow"/>
+  <path d="M490 135 L552 135" class="arrow"/>
+  <path d="M790 135 L832 135" class="arrow"/>
+
+  <text x="205" y="122" class="label">HTTP</text>
+  <text x="500" y="122" class="label">REST</text>
+  <text x="795" y="122" class="label">load</text>
+
+  <rect x="260" y="260" width="230" height="110" class="box"/>
+  <text x="278" y="290" class="title">Docker Compose</text>
+  <text x="278" y="315" class="body">gateway + TF Serving</text>
+  <text x="278" y="337" class="small">make images / compose-up</text>
+  <text x="278" y="357" class="small">local parity and smoke tests</text>
+
+  <rect x="560" y="260" width="230" height="110" class="box"/>
+  <text x="578" y="290" class="title">kind + HPA</text>
+  <text x="578" y="315" class="body">2-5 gateway replicas</text>
+  <text x="578" y="337" class="small">NodePort 30096 -> host 9698</text>
+  <text x="578" y="357" class="small">70% CPU target</text>
+
+  <rect x="30" y="260" width="170" height="110" class="box"/>
+  <text x="48" y="290" class="title">Training</text>
+  <text x="48" y="315" class="small">train.py + tools/cv.py</text>
+  <text x="48" y="337" class="small">CPU or CUDA container</text>
+  <text x="48" y="357" class="small">test.py -> test_report</text>
+
+  <path d="M200 315 L252 315" class="dash"/>
+  <path d="M490 315 L552 315" class="dash"/>
+  <path d="M675 200 L675 252" class="dash"/>
+  <text x="505" y="302" class="label">images</text>
+  <text x="685" y="232" class="label">deploy</text>
+</svg>

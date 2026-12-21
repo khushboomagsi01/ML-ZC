@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tfserving
+  namespace: imdb-sentiment
+  labels:
+    app: tfserving
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tfserving
+  template:
+    metadata:
+      labels:
+        app: tfserving
+    spec:
+      containers:
+        - name: tfserving
+          # Built by tools/build_serving_image.py with every model baked in.
+          image: imdb/tfserving:latest
+          imagePullPolicy: IfNotPresent
+          args:
+            - --port=8500
+            - --rest_api_port=8501
+            - --model_config_file=/config/imdb.config
+          ports:
+            - name: rest
+              containerPort: 8501
+            - name: grpc
+              containerPort: 8500
+          readinessProbe:
+            httpGet:
+              path: /v1/models/cnn-text
+              port: rest
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /v1/models/cnn-text
+              port: rest
+            initialDelaySeconds: 60
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: "2"
+              memory: 3Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tfserving
+  namespace: imdb-sentiment
+spec:
+  selector:
+    app: tfserving
+  ports:
+    - name: rest
+      port: 8501
+      targetPort: rest
+    - name: grpc
+      port: 8500
+      targetPort: grpc

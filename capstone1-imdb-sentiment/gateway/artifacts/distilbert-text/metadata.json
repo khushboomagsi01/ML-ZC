@@ -1,0 +1,37 @@
+{
+  "config": "distilbert-text",
+  "kind": "distilbert",
+  "servable": true,
+  "classes": [
+    "negative",
+    "positive"
+  ],
+  "max_tokens": 30522,
+  "sequence_length": 256,
+  "split": {
+    "protocol": "5-fold CV on the official train split; fold 0 is dev validation",
+    "val_fold": 0,
+    "num_folds": 5,
+    "test": "official 25,000-review test split, touched only by test.py"
+  },
+  "params": 66955010,
+  "epochs": 3,
+  "seed": 42,
+  "runtime": {
+    "tensorflow": "2.21.0",
+    "device": "gpu",
+    "gpus": [
+      "/physical_device:GPU:0"
+    ],
+    "mixed_precision": "float32"
+  },
+  "train_seconds": 1336.1,
+  "val_accuracy": 0.89891,
+  "val_macro_f1": 0.8989,
+  "val_roc_auc": 0.96146,
+  "vocab_size": 30522,
+  "pretrained": "hf://keras/distil_bert_base_en_uncased",
+  "input": "tokens",
+  "tokenizer": "distilbert-wordpiece",
+  "tokenizer_file": "tokenizer.json"
+}
