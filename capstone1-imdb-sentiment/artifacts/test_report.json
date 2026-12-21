@@ -1,0 +1,98 @@
+{
+  "bigru-text": {
+    "mode": "servable",
+    "accuracy": 0.8654,
+    "macro_f1": 0.86534,
+    "confusion_matrix": [
+      [
+        11082,
+        1418
+      ],
+      [
+        1947,
+        10553
+      ]
+    ],
+    "roc_auc": 0.94137
+  },
+  "cnn-text": {
+    "mode": "servable",
+    "accuracy": 0.87652,
+    "macro_f1": 0.87652,
+    "confusion_matrix": [
+      [
+        10934,
+        1566
+      ],
+      [
+        1521,
+        10979
+      ]
+    ],
+    "roc_auc": 0.94818
+  },
+  "distilbert-text": {
+    "mode": "servable-tokenized",
+    "accuracy": 0.89228,
+    "macro_f1": 0.89227,
+    "confusion_matrix": [
+      [
+        11049,
+        1451
+      ],
+      [
+        1242,
+        11258
+      ]
+    ],
+    "roc_auc": 0.95803
+  },
+  "tfidf-lr": {
+    "mode": "offline-sklearn",
+    "accuracy": 0.89356,
+    "macro_f1": 0.89355,
+    "confusion_matrix": [
+      [
+        11071,
+        1429
+      ],
+      [
+        1232,
+        11268
+      ]
+    ],
+    "roc_auc": 0.95953
+  },
+  "tfidf-svc": {
+    "mode": "offline-sklearn",
+    "accuracy": 0.90236,
+    "macro_f1": 0.90236,
+    "confusion_matrix": [
+      [
+        11194,
+        1306
+      ],
+      [
+        1135,
+        11365
+      ]
+    ],
+    "roc_auc": 0.96471
+  },
+  "use-head": {
+    "mode": "offline-use",
+    "accuracy": 0.86112,
+    "macro_f1": 0.86111,
+    "confusion_matrix": [
+      [
+        10843,
+        1657
+      ],
+      [
+        1815,
+        10685
+      ]
+    ],
+    "roc_auc": 0.93846
+  }
+}

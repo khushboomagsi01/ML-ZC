@@ -1,0 +1,32 @@
+{
+  "config": "use-head",
+  "kind": "use",
+  "servable": false,
+  "classes": [
+    "negative",
+    "positive"
+  ],
+  "max_tokens": 20000,
+  "sequence_length": 256,
+  "split": {
+    "protocol": "5-fold CV on the official train split; fold 0 is dev validation",
+    "val_fold": 0,
+    "num_folds": 5,
+    "test": "official 25,000-review test split, touched only by test.py"
+  },
+  "params": 131842,
+  "epochs": 16,
+  "seed": 42,
+  "runtime": {
+    "tensorflow": "2.21.0",
+    "device": "auto",
+    "gpus": [],
+    "mixed_precision": "float32"
+  },
+  "train_seconds": 8.9,
+  "val_accuracy": 0.86797,
+  "val_macro_f1": 0.86797,
+  "val_roc_auc": 0.93985,
+  "embedding_dim": 512,
+  "note": "offline comparison model: frozen USE embeddings, no SavedModel"
+}

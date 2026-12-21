@@ -1,0 +1,64 @@
+{
+  "config": "tfidf-svc",
+  "folds": {
+    "0": {
+      "accuracy": 0.90796,
+      "macro_f1": 0.90793,
+      "per_class_recall": {
+        "negative": 0.89238,
+        "positive": 0.92345
+      },
+      "roc_auc": 0.96797,
+      "train_seconds": 15.0
+    },
+    "1": {
+      "accuracy": 0.90816,
+      "macro_f1": 0.90813,
+      "per_class_recall": {
+        "negative": 0.8944,
+        "positive": 0.92184
+      },
+      "roc_auc": 0.96988,
+      "train_seconds": 18.5
+    },
+    "2": {
+      "accuracy": 0.89869,
+      "macro_f1": 0.89867,
+      "per_class_recall": {
+        "negative": 0.88634,
+        "positive": 0.91099
+      },
+      "roc_auc": 0.96634,
+      "train_seconds": 13.8
+    },
+    "3": {
+      "accuracy": 0.9007,
+      "macro_f1": 0.90068,
+      "per_class_recall": {
+        "negative": 0.88674,
+        "positive": 0.9146
+      },
+      "roc_auc": 0.96623,
+      "train_seconds": 13.4
+    },
+    "4": {
+      "accuracy": 0.90533,
+      "macro_f1": 0.90531,
+      "per_class_recall": {
+        "negative": 0.89641,
+        "positive": 0.91419
+      },
+      "roc_auc": 0.96696,
+      "train_seconds": 13.2
+    }
+  },
+  "summary": {
+    "folds": 5,
+    "accuracy_mean": 0.90417,
+    "accuracy_std": 0.00384,
+    "macro_f1_mean": 0.90414,
+    "macro_f1_std": 0.00384,
+    "roc_auc_mean": 0.96748,
+    "roc_auc_std": 0.00135
+  }
+}
