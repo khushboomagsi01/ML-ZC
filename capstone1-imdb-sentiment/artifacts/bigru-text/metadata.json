@@ -1,0 +1,32 @@
+{
+  "config": "bigru-text",
+  "kind": "bigru",
+  "servable": true,
+  "classes": [
+    "negative",
+    "positive"
+  ],
+  "max_tokens": 20000,
+  "sequence_length": 256,
+  "split": {
+    "protocol": "5-fold CV on the official train split; fold 0 is dev validation",
+    "val_fold": 0,
+    "num_folds": 5,
+    "test": "official 25,000-review test split, touched only by test.py"
+  },
+  "params": 2642882,
+  "epochs": 4,
+  "seed": 42,
+  "runtime": {
+    "tensorflow": "2.21.0",
+    "device": "auto",
+    "gpus": [],
+    "mixed_precision": "float32"
+  },
+  "train_seconds": 242.3,
+  "val_accuracy": 0.88123,
+  "val_macro_f1": 0.8812,
+  "val_roc_auc": 0.95205,
+  "vocab_size": 20000,
+  "embedding_dim": 128
+}
